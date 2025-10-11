@@ -1,0 +1,27 @@
+# Neural Preset Project Dependencies
+# Core PyTorch ecosystem
+torch==2.2.1
+torchvision==0.17.1
+pytorch-lightning==2.4.0
+
+# Scientific computing
+numpy==1.24.2
+scipy==1.14.1
+
+# Image processing
+opencv-python==4.9.0.80
+pillow==10.4.0
+rawpy==0.18.0
+scikit-image==0.24.0
+
+# Configuration management
+omegaconf==2.3.0
+
+# Experiment tracking
+wandb==0.18.0
+
+# LUT file processing
+pillow-lut
+
+# Additional utilities
+tqdm==4.66.5
