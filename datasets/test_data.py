@@ -6,7 +6,19 @@ import torchvision.transforms as transforms
 import itertools
 
 class TestDataset(Dataset):
+    """Dataset for testing the Neural Preset model.
+
+    Args:
+        root_dir (str): Root directory of the dataset.
+        transform (callable, optional): Optional transform to be applied on a sample.
+    """
     def __init__(self, root_dir, transform=None):
+        """Initializes the TestDataset.
+
+        Args:
+            root_dir (str): Root directory of the dataset.
+            transform (callable, optional): Optional transform to be applied on a sample.
+        """
         self.root_dir = root_dir
         self.transform = transform or transforms.Compose([
             transforms.Resize((256, 256)),
@@ -22,9 +34,18 @@ class TestDataset(Dataset):
         self.pairs = list(itertools.combinations(range(len(self.image_files)), 2))
         
     def __len__(self):
+        """Returns the total number of samples."""
         return len(self.pairs)
     
     def __getitem__(self, idx):
+        """Returns a sample from the dataset.
+
+        Args:
+            idx (int): Index of the sample to return.
+
+        Returns:
+            dict: A dictionary containing two images 'img_i' and 'img_j', and their filenames.
+        """
         i, j = self.pairs[idx]
         
         # load image
@@ -47,6 +68,15 @@ class TestDataset(Dataset):
         }
 
 def get_loader(cfg, phase):
+    """Returns a DataLoader for the test dataset.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+        phase (str): The dataset split to use (must be 'test').
+
+    Returns:
+        torch.utils.data.DataLoader: A DataLoader for the test dataset.
+    """
     if phase != 'test':
         raise ValueError("TestDataset is only available for test phase")
     

@@ -8,6 +8,18 @@ We provide **~300 LUT files** for training!
 
 Neural Preset is a novel approach for color style transfer that learns to extract color styles from reference images and apply them to target images. This implementation provides a PyTorch Lightning-based training framework for the Neural Preset model.
 
+## Project Structure
+
+The repository is organized as follows:
+
+- `configs/`: Contains YAML configuration files for the project.
+- `criterions/`: Contains loss function implementations.
+- `datasets/`: Contains dataset and dataloader implementations.
+- `models/`: Contains the Neural Preset model implementation.
+- `scripts/`: Contains shell scripts for training, testing, and data download.
+- `solvers/`: Contains the PyTorch Lightning solver for training and validation.
+- `utils/`: Contains utility functions for the project.
+
 ## Setup
 
 ### Base Directory Setup
@@ -196,3 +208,7 @@ Each row shows:
 ## License
 
 This implementation is for research purposes only. Please refer to the original paper's license for commercial use.
+
+## Contributing
+
+We welcome contributions to this project. Please feel free to open an issue or submit a pull request.

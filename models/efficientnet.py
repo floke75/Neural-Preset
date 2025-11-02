@@ -49,6 +49,13 @@ class MBConvBlock(nn.Module):
     """
 
     def __init__(self, block_args, global_params, image_size=None):
+        """Initializes the MBConvBlock.
+
+        Args:
+            block_args (namedtuple): BlockArgs, defined in utils.py.
+            global_params (namedtuple): GlobalParam, defined in utils.py.
+            image_size (tuple or list, optional): [image_height, image_width]. Defaults to None.
+        """
         super().__init__()
         self._block_args = block_args
         self._bn_mom = 1 - global_params.batch_norm_momentum  # pytorch's difference from tensorflow
@@ -90,14 +97,14 @@ class MBConvBlock(nn.Module):
         self._swish = MemoryEfficientSwish()
 
     def forward(self, inputs, drop_connect_rate=None):
-        """MBConvBlock's forward function.
+        """Defines the forward pass for the MBConvBlock.
 
         Args:
-            inputs (tensor): Input tensor.
-            drop_connect_rate (bool): Drop connect rate (float, between 0 and 1).
+            inputs (torch.Tensor): Input tensor.
+            drop_connect_rate (float, optional): Drop connect rate. Defaults to None.
 
         Returns:
-            Output of this block after processing.
+            torch.Tensor: Output of this block after processing.
         """
 
         # Expansion and Depthwise Convolution
@@ -162,6 +169,12 @@ class EfficientNet(nn.Module):
     """
 
     def __init__(self, blocks_args=None, global_params=None):
+        """Initializes the EfficientNet model.
+
+        Args:
+            blocks_args (list[namedtuple]): A list of BlockArgs to construct blocks.
+            global_params (namedtuple): A set of GlobalParams shared between blocks.
+        """
         super().__init__()
         assert isinstance(blocks_args, list), 'blocks_args should be a list'
         assert len(blocks_args) > 0, 'block args must be greater than 0'
@@ -230,15 +243,14 @@ class EfficientNet(nn.Module):
             block.set_swish(memory_efficient)
 
     def extract_endpoints(self, inputs):
-        """Use convolution layer to extract features
-        from reduction levels i in [1, 2, 3, 4, 5].
+        """Extracts features from the model at different reduction levels.
 
         Args:
-            inputs (tensor): Input tensor.
+            inputs (torch.Tensor): Input tensor.
 
         Returns:
-            Dictionary of last intermediate features
-            with reduction levels i in [1, 2, 3, 4, 5].
+            dict[str, torch.Tensor]: A dictionary of feature maps from different
+            reduction levels.
             Example:
                 >>> import torch
                 >>> from efficientnet.model import EfficientNet
@@ -277,14 +289,13 @@ class EfficientNet(nn.Module):
         return endpoints
 
     def extract_features(self, inputs):
-        """use convolution layer to extract feature .
+        """Extracts the final feature map from the network.
 
         Args:
-            inputs (tensor): Input tensor.
+            inputs (torch.Tensor): Input tensor.
 
         Returns:
-            Output of the final convolution
-            layer in the efficientnet model.
+            torch.Tensor: The final feature map.
         """
         # Stem
         x = self._swish(self._bn0(self._conv_stem(inputs)))
@@ -302,14 +313,13 @@ class EfficientNet(nn.Module):
         return x
 
     def forward(self, inputs):
-        """EfficientNet's forward function.
-           Calls extract_features to extract features, applies final linear layer, and returns logits.
+        """Defines the forward pass for the EfficientNet model.
 
         Args:
-            inputs (tensor): Input tensor.
+            inputs (torch.Tensor): Input tensor.
 
         Returns:
-            Output of this model after processing.
+            torch.Tensor: The output logits.
         """
         # Convolution layers
         x = self.extract_features(inputs)

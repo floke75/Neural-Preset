@@ -9,7 +9,21 @@ from torch.utils.data import Dataset,DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
 class COCO(Dataset):
+    """COCO dataset for training the Neural Preset model.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+        split (str): The dataset split to use ('train', 'val', or 'test').
+        transform (callable, optional): Optional transform to be applied on a sample.
+    """
     def __init__(self,cfg,split,transform=None):
+        """Initializes the COCO dataset.
+
+        Args:
+            cfg (omegaconf.DictConfig): Configuration object.
+            split (str): The dataset split to use ('train', 'val', or 'test').
+            transform (callable, optional): Optional transform to be applied on a sample.
+        """
         self.cfg = cfg
         self.root = cfg.data.root
         self.split = split  # train / valid / test
@@ -27,9 +41,18 @@ class COCO(Dataset):
         self.lut = [load_cube_file(lut) for lut in self.lut]
         
     def __len__(self):
+        """Returns the total number of samples."""
         return len(self.data)
 
     def __getitem__(self, idx):
+        """Returns a sample from the dataset.
+
+        Args:
+            idx (int): Index of the sample to return.
+
+        Returns:
+            dict: A dictionary containing two augmented versions of an image, 'img_i' and 'img_j'.
+        """
         # return two type of augmented image, img_i & img_j
         item_dict = {}
         
@@ -59,6 +82,15 @@ class COCO(Dataset):
         return item_dict
 
 def get_loader(cfg,phase):
+    """Returns a DataLoader for the COCO dataset.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+        phase (str): The dataset split to use ('train', 'val', or 'test').
+
+    Returns:
+        torch.utils.data.DataLoader: A DataLoader for the COCO dataset.
+    """
     # Dataset
     dataset = COCO(cfg=cfg, split=phase)
     batch_size = cfg.data.batch_size

@@ -15,6 +15,11 @@ import cv2,rawpy
 
 @rank_zero_only
 def init_path_and_expname(cfg):
+    """Initializes paths and experiment name.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+    """
     # set date_time_model
     if cfg.load.ckpt_path != None and cfg.load.load_state:
         if 'backups' in cfg.load.ckpt_path:
@@ -40,10 +45,30 @@ def init_path_and_expname(cfg):
     cfg.exp_name = f'{cfg.servername}/{cfg.path.date_time_model}'
 
 def get_optimizer(opt_mode, net_params, **opt_params):
+    """Returns an optimizer.
+
+    Args:
+        opt_mode (str): The optimizer mode (e.g., 'adam').
+        net_params (iterable): The network parameters to optimize.
+        **opt_params: Additional optimizer parameters.
+
+    Returns:
+        torch.optim.Optimizer: The optimizer.
+    """
     if opt_mode == 'adam':
         return torch.optim.Adam(net_params, **opt_params)
 
 def get_scheduler(sched_mode, optimizer, **sched_params):
+    """Returns a learning rate scheduler.
+
+    Args:
+        sched_mode (str): The scheduler mode.
+        optimizer (torch.optim.Optimizer): The optimizer.
+        **sched_params: Additional scheduler parameters.
+
+    Returns:
+        torch.optim.lr_scheduler._LRScheduler: The learning rate scheduler.
+    """
     if sched_mode == 'StepLR':
         return lr_scheduler.StepLR(optimizer, **sched_params)
     elif sched_mode == 'CosineAnnealingLR':
@@ -54,6 +79,14 @@ def get_scheduler(sched_mode, optimizer, **sched_params):
         raise NotImplementedError
     
 def get_trainer_args(cfg):
+    """Returns trainer arguments.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+
+    Returns:
+        dict: A dictionary of trainer arguments.
+    """
     trainer_args = {}
 
     # env
@@ -74,6 +107,14 @@ def get_trainer_args(cfg):
     return trainer_args
     
 def get_callbacks(cfg):
+    """Returns a list of callbacks.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+
+    Returns:
+        list: A list of callbacks.
+    """
     # return custom callbacks
     callbacks = []
 
@@ -116,6 +157,14 @@ def get_callbacks(cfg):
     return callbacks
 
 def get_logger(cfg):
+    """Returns a logger.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object.
+
+    Returns:
+        pytorch_lightning.loggers.Logger: A logger instance.
+    """
     # return custom logger
     logger = None
 

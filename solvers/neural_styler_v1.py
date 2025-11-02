@@ -16,6 +16,13 @@ class Solver(pl.LightningModule):
     """
     
     def __init__(self, net, criterion, cfg):
+        """Initializes the Solver.
+
+        Args:
+            net (torch.nn.Module): The neural network model.
+            criterion (torch.nn.Module): The loss function.
+            cfg (omegaconf.DictConfig): Configuration object.
+        """
         super().__init__()
         
         # Save hyperparameters
@@ -31,7 +38,14 @@ class Solver(pl.LightningModule):
         self.l1 = nn.L1Loss()
     
     def _process_batch(self, batch):
-        """Process a batch of images and return model outputs."""
+        """Processes a batch of images and returns the model outputs.
+
+        Args:
+            batch (dict): A dictionary containing the input images 'img_i' and 'img_j'.
+
+        Returns:
+            tuple: A tuple containing the input images and the model's outputs.
+        """
         img_i, img_j = batch["img_i"], batch["img_j"]
         
         # Stack images for batch processing
@@ -46,7 +60,19 @@ class Solver(pl.LightningModule):
         return img_i, img_j, z_i, z_j, y_i, y_j
     
     def _compute_losses(self, z_i, z_j, y_i, y_j, img_i, img_j):
-        """Compute all losses for the model outputs."""
+        """Computes the losses for the model.
+
+        Args:
+            z_i (torch.Tensor): Whitened content feature of img_i.
+            z_j (torch.Tensor): Whitened content feature of img_j.
+            y_i (torch.Tensor): Stylized output of img_i.
+            y_j (torch.Tensor): Stylized output of img_j.
+            img_i (torch.Tensor): The first input image.
+            img_j (torch.Tensor): The second input image.
+
+        Returns:
+            dict: A dictionary containing the computed losses.
+        """
         consistency_loss = self.l2(z_i, z_j)
         reconstruction_loss = self.l1(y_i, img_i) + self.l1(y_j, img_j)
         total_loss = reconstruction_loss + self.cfg.criterion.lambda_consistency * consistency_loss
@@ -58,7 +84,12 @@ class Solver(pl.LightningModule):
         }
     
     def _log_metrics(self, losses, phase):
-        """Log metrics to wandb and progress bar."""
+        """Logs the metrics to wandb and the progress bar.
+
+        Args:
+            losses (dict): A dictionary of losses.
+            phase (str): The current phase ('train' or 'val').
+        """
         # Create separate log dictionaries for train and val
         if phase == 'train':
             log_dict = {
@@ -84,6 +115,15 @@ class Solver(pl.LightningModule):
         )
     
     def training_step(self, batch, batch_idx):
+        """Performs a single training step.
+
+        Args:
+            batch (dict): The input batch.
+            batch_idx (int): The index of the batch.
+
+        Returns:
+            torch.Tensor: The total loss for the batch.
+        """
         # Process batch and compute losses
         img_i, img_j, z_i, z_j, y_i, y_j = self._process_batch(batch)
         losses = self._compute_losses(z_i, z_j, y_i, y_j, img_i, img_j)
@@ -94,6 +134,15 @@ class Solver(pl.LightningModule):
         return losses['total_loss']
     
     def validation_step(self, batch, batch_idx):
+        """Performs a single validation step.
+
+        Args:
+            batch (dict): The input batch.
+            batch_idx (int): The index of the batch.
+
+        Returns:
+            torch.Tensor: The total loss for the batch.
+        """
         # Process batch and compute losses
         img_i, img_j, z_i, z_j, y_i, y_j = self._process_batch(batch)
         losses = self._compute_losses(z_i, z_j, y_i, y_j, img_i, img_j)
@@ -129,10 +178,23 @@ class Solver(pl.LightningModule):
         return losses['total_loss']
     
     def test_step(self, batch, batch_idx):
+        """Performs a single test step.
+
+        Args:
+            batch (dict): The input batch.
+            batch_idx (int): The index of the batch.
+
+        Returns:
+            torch.Tensor: The total loss for the batch.
+        """
         return self.validation_step(batch, batch_idx)
     
     def configure_optimizers(self):
-        """Configure optimizer and learning rate scheduler."""
+        """Configures the optimizer and learning rate scheduler.
+
+        Returns:
+            dict: A dictionary containing the optimizer and the learning rate scheduler.
+        """
         optimizer = get_optimizer(
             opt_mode=self.cfg.train.optimizer.mode,
             net_params=self.net.parameters(),
@@ -156,7 +218,19 @@ class Solver(pl.LightningModule):
         }
     
     def make_grid_image(self, img_i, img_j, z_i, z_j, y_i, y_j):
-        """Create a grid image from model outputs for visualization."""
+        """Creates a grid of images for visualization.
+
+        Args:
+            img_i (torch.Tensor): The first input image.
+            img_j (torch.Tensor): The second input image.
+            z_i (torch.Tensor): Whitened content feature of img_i.
+            z_j (torch.Tensor): Whitened content feature of img_j.
+            y_i (torch.Tensor): Stylized output of img_i.
+            y_j (torch.Tensor): Stylized output of img_j.
+
+        Returns:
+            np.ndarray: A grid of images.
+        """
         # Convert tensors to numpy arrays
         images = [img_i, img_j, z_i, z_j, y_i, y_j]
         images = [img.detach().cpu().numpy().transpose(1, 2, 0) for img in images]
@@ -173,7 +247,15 @@ class Solver(pl.LightningModule):
         return np.concatenate((first_row, second_row), axis=0)
     
     def visualize_result(self, img, phase, fname=None, batch_idx=None, img_idx=None):
-        """Save visualization results locally and to wandb."""
+        """Saves visualization results locally and logs to wandb.
+
+        Args:
+            img (np.ndarray): The image to be saved.
+            phase (str): The current phase ('train', 'val', or 'test').
+            fname (str, optional): The filename. Defaults to None.
+            batch_idx (int, optional): The batch index. Defaults to None.
+            img_idx (int, optional): The image index. Defaults to None.
+        """
         # Save locally
         save_dir = os.path.join(self.cfg.path.result_path, phase)
         os.makedirs(save_dir, exist_ok=True)
