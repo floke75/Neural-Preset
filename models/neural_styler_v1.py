@@ -4,7 +4,20 @@ sys.path.insert(1,os.path.abspath('..'))
 from models.efficientnet import EfficientNet
 
 class neural_styler(nn.Module):
+    """Neural Preset model for color style transfer.
+
+    This class implements the core logic of the Neural Preset model, which learns
+    to extract color styles from reference images and apply them to target images.
+
+    Args:
+        cfg (omegaconf.DictConfig): Configuration object containing model hyperparameters.
+    """
     def __init__(self, cfg):
+        """Initializes the neural_styler model.
+
+        Args:
+            cfg (omegaconf.DictConfig): Configuration object containing model hyperparameters.
+        """
         super(neural_styler, self).__init__()
         self.cfg = cfg
         self.k = cfg.model.k
@@ -13,9 +26,15 @@ class neural_styler(nn.Module):
         self.transform_q = nn.Parameter(torch.rand(self.k, 3))
 
     def get_r_and_d(self, style):
-        """
+        """Extracts style matrices R and D from a style image.
+
         Args:
-            style: style image (B x 3 x 256 x 256)
+            style (torch.Tensor): A batch of style images with shape (B x 3 x 256 x 256).
+
+        Returns:
+            tuple[torch.Tensor, torch.Tensor]: A tuple containing:
+                - r (torch.Tensor): The style matrix R of shape (B x k x k).
+                - d (torch.Tensor): The style matrix D of shape (B x k x k).
         """
         tmp_matrix = self.style_encoder(style)  # B x (k^2)*2
         
@@ -27,10 +46,18 @@ class neural_styler(nn.Module):
         
 
     def forward(self, content, style):
-        """
+        """Applies the color style from the style image to the content image.
+
         Args:
-            content: content image (B x 3 x H x W)
-            style: style image (B x 3 x 256 x 256)
+            content (torch.Tensor): A batch of content images with shape (B x 3 x H x W).
+            style (torch.Tensor): A batch of style images with shape (B x 3 x 256 x 256).
+
+        Returns:
+            tuple[torch.Tensor, torch.Tensor]: A tuple containing:
+                - whitened_content (torch.Tensor): The content image after style whitening,
+                  with shape (B x 3 x H x W).
+                - colored_content (torch.Tensor): The final stylized image, with shape
+                  (B x 3 x H x W).
         """
 
         # batch-specific style whitening/coloring matrix (B x k x k matrix)

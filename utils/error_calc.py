@@ -3,10 +3,20 @@ import torch.nn.functional as F
 import numpy as np
 from skimage.metrics import structural_similarity as ssim
 
-def get_MAE(pred,gt,tensor_type,camera=None,mask=None,reduce_batch=True,get_errormap=False):
-    """
-    pred : (b,c,w,h)
-    gt : (b,c,w,h)
+def get_MAE(pred, gt, tensor_type, camera=None, mask=None, reduce_batch=True, get_errormap=False):
+    """Calculates the Mean Angular Error (MAE).
+
+    Args:
+        pred (torch.Tensor): The predicted tensor (B x C x H x W).
+        gt (torch.Tensor): The ground truth tensor (B x C x H x W).
+        tensor_type (str): The type of tensor ('rgb' or 'illum').
+        camera (str, optional): The camera type. Defaults to None.
+        mask (torch.Tensor, optional): A mask to apply. Defaults to None.
+        reduce_batch (bool, optional): Whether to reduce the batch. Defaults to True.
+        get_errormap (bool, optional): Whether to return the error map. Defaults to False.
+
+    Returns:
+        torch.Tensor or tuple: The Mean Angular Error, or a tuple of the error map and the MAE.
     """
     if tensor_type == "rgb":
         if camera == 'galaxy':
@@ -47,9 +57,15 @@ def get_MAE(pred,gt,tensor_type,camera=None,mask=None,reduce_batch=True,get_erro
         return mean_angular_error
 
 def get_PSNR(pred, gt, white_level):
-    """
-    pred & gt   : (b,c,h,w) numpy array 3 channel RGB
-    returns     : average PSNR of two images
+    """Calculates the Peak Signal-to-Noise Ratio (PSNR).
+
+    Args:
+        pred (torch.Tensor): The predicted tensor (B x C x H x W).
+        gt (torch.Tensor): The ground truth tensor (B x C x H x W).
+        white_level (int): The white level of the images.
+
+    Returns:
+        torch.Tensor: The PSNR value.
     """
     if white_level != None:
         pred = torch.clamp(pred,0,white_level)
@@ -66,10 +82,15 @@ def get_PSNR(pred, gt, white_level):
     return psnr
 
 def get_SSIM(pred, GT, white_level):
-    """
-    pred & GT   : (h,w,c) numpy array 3 channel RGB
+    """Calculates the Structural Similarity Index (SSIM).
 
-    returns     : average PSNR of two images
+    Args:
+        pred (torch.Tensor or np.ndarray): The predicted image (H x W x C).
+        GT (torch.Tensor or np.ndarray): The ground truth image (H x W x C).
+        white_level (int): The white level of the images.
+
+    Returns:
+        float: The SSIM value.
     """
     # if pred & GT is tortch tensor, convert to numpy array
     if type(pred) == torch.Tensor:
